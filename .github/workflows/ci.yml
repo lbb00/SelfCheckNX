@@ -1,0 +1,122 @@
+# yaml-language-server: $schema=https://schemastore.org/github-workflow
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - 'v*'
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  unit-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile and run unit tests (ASan + UBSan)
+        run: |
+          gcc -std=c11 -O1 -g \
+            -Wall -Wextra -Wpedantic -Werror -Wshadow -Wstrict-prototypes \
+            -fsanitize=address,undefined -fno-omit-frame-pointer \
+            src/proxy_logic.c tests/test_proxy_logic.c -o build_test_asan
+          ./build_test_asan
+      - name: Static analysis (-fanalyzer)
+        run: |
+          gcc -std=c11 -O2 -fanalyzer -fsyntax-only \
+            -Wall -Wextra -Wpedantic -Werror \
+            src/proxy_logic.c tests/test_proxy_logic.c
+      - name: Syntax check CBMC verification harness
+        run: |
+          gcc -std=c11 -Wall -Wextra -Wpedantic -Werror -fsyntax-only \
+            src/proxy_logic.c verification/cbmc_verify.c
+      - name: Run POSIX loopback end-to-end test (offline)
+        run: python3 tests/test_e2e.py
+
+  formal-verification:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install CBMC
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends cbmc
+          cbmc --version
+      - name: Run CBMC bounded model checking
+        run: |
+          CBMC_FLAGS="--bounds-check --pointer-check --signed-overflow-check --unsigned-overflow-check --div-by-zero-check --memory-leak-check"
+          cbmc verification/cbmc_verify.c src/proxy_logic.c --function verify_is_public_ipv4 $CBMC_FLAGS
+          cbmc verification/cbmc_verify.c src/proxy_logic.c --function verify_is_valid_hostname --unwind 18 $CBMC_FLAGS
+          cbmc verification/cbmc_verify.c src/proxy_logic.c --function verify_find_header_end --unwind 26 $CBMC_FLAGS
+          cbmc verification/cbmc_verify.c src/proxy_logic.c --function verify_parse_proxy_request_arbitrary --unwind 26 $CBMC_FLAGS
+          cbmc verification/cbmc_verify.c src/proxy_logic.c --function verify_connect_port_restriction --unwind 32 $CBMC_FLAGS
+
+  build-switch:
+    runs-on: ubuntu-latest
+    container:
+      image: devkitpro/devkita64:latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Build Switch sysmodule
+        run: |
+          VERSION="${GITHUB_REF_NAME:-0.1.0}"
+          make V_VERSION="$VERSION" lint all
+      - name: Verify NPDM settings and build artifacts
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          app = json.loads(Path("build/app.json").read_text(encoding="utf-8"))
+          assert app["system_resource_size"] == "0", app["system_resource_size"]
+          assert int(app["main_thread_stack_size"], 16) >= 0x4000, app["main_thread_stack_size"]
+          assert app["pool_partition"] == 2, app["pool_partition"]
+          assert app["disable_device_address_space_merge"] is True
+          assert app["optimize_memory_allocation"] is False
+          assert app["prevent_code_reads"] is False
+          assert app["main_thread_priority"] == 49
+          assert app["kernel_capabilities"][0]["value"]["lowest_thread_priority"] == 24
+          for req in (
+              "atmosphere/contents/4E532D6374657374/exefs.nsp",
+              "atmosphere/contents/4E532D6374657374/toolbox.json",
+              "atmosphere/contents/4E532D6374657374/flags/boot2.flag",
+          ):
+              assert Path(req).exists(), f"missing {req}"
+          print("NPDM & artifacts verified:", app["program_id"], app["main_thread_stack_size"])
+          PY
+      - name: Package release tarball
+        run: |
+          VERSION="${GITHUB_REF_NAME:-0.1.0}"
+          VERSION="${VERSION#v}"
+          PKG="switch-ctest-proxy-${VERSION}.tar.gz"
+          tar -czf "$PKG" atmosphere/contents LICENSE NOTICE README.md
+          sha256sum "$PKG" > "${PKG}.sha256"
+          cat "${PKG}.sha256"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: switch-ctest-proxy
+          if-no-files-found: error
+          path: |
+            switch-ctest-proxy-*.tar.gz
+            switch-ctest-proxy-*.tar.gz.sha256
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [unit-tests, formal-verification, build-switch]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: switch-ctest-proxy
+      - uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            switch-ctest-proxy-*.tar.gz
+            switch-ctest-proxy-*.tar.gz.sha256

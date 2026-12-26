@@ -1,0 +1,9 @@
+# Example Atmosphere DNS MITM hosts configuration (documentation only).
+# Copy only the rules you need into sd:/atmosphere/hosts/emummc.txt
+# (or default.txt depending on your Atmosphere setup).
+# Do NOT redirect ctest.cdn.n.nintendoswitch.cn to 127.0.0.1 when using the
+# on-console HTTP proxy at 127.0.0.1:18081, because NIFM sends the HTTP check
+# directly to the configured proxy.
+
+# Optional: block Nintendo telemetry servers
+127.0.0.1 receive-%.dg.srv.nintendo.net receive-%.er.srv.nintendo.net

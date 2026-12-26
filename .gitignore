@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+build/
+dist/
+atmosphere/contents/
+*.tar
+*.tar.gz
+*.sha256
+test_proxy_logic
+.DS_Store
