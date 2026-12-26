@@ -151,14 +151,14 @@ void verify_parse_proxy_request_arbitrary(void) {
  */
 void verify_connect_port_restriction(void) {
 	/* "CONNECT a.b:XXXX HTTP/1.1\r\n\r\n" */
-	char req_buf[29] = "CONNECT a.b:XXXX HTTP/1.1\r\n\r\n";
+	char req_buf[] = "CONNECT a.b:XXXX HTTP/1.1\r\n\r\n";
 	req_buf[12] = nondet_char();
 	req_buf[13] = nondet_char();
 	req_buf[14] = nondet_char();
 	req_buf[15] = nondet_char();
 
 	ProxyRequest req;
-	const ProxyAction action = parse_proxy_request(req_buf, sizeof(req_buf), &req);
+	const ProxyAction action = parse_proxy_request(req_buf, sizeof(req_buf) - 1U, &req);
 	if (action == PROXY_ACTION_CONNECT_HTTPS) {
 		__CPROVER_assert(req_buf[12] == '4' && req_buf[13] == '4' && req_buf[14] == '3' && req_buf[15] == ' ', "only port 443 allowed");
 		__CPROVER_assert(req.connect_port == 443U, "struct connect_port is 443");
