@@ -15,6 +15,7 @@ MAIN_C = (SRC_DIR / "main.c").read_text(encoding="utf-8")
 RESPONSE = MAIN_C[MAIN_C.index("static const char HTTP_RESPONSE"):MAIN_C.index("static FsFileSystem")]
 
 SHIM = r"""
+#define _POSIX_C_SOURCE 200809L
 #include <stdio.h>
 #include <stdint.h>
 #include <stdlib.h>
