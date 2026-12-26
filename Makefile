@@ -11,9 +11,9 @@ ODIRS ?= $(sort $(dir $(OFILES)))
 V_VERSION ?= $(shell git describe --match 'v*' --tags 2>/dev/null || echo 0.1.0)
 
 .EXTRA_PREREQS = $(TOPDIR)/Makefile
-APP_AUTHOR = qwertycxz and switch-ctest-proxy contributors
+APP_AUTHOR = qwertycxz and SelfCheckNX contributors
 APP_JSON = $(DEPSDIR)/app.json
-APP_TITLE = NS-ctest-mock
+APP_TITLE = SelfCheckNX
 APP_VERSION = $(V_VERSION:v%=%)
 CFLAGS = \
 	-march=armv8-a+crc+crypto -mtune=cortex-a57 -mtp=soft -fPIC -ftls-model=local-exec \

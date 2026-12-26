@@ -1,6 +1,10 @@
-# switch-ctest-proxy
+<p align="center">
+  <img src="assets/icon.svg" width="88" height="88" alt="SelfCheckNX icon">
+</p>
 
-运行在 Nintendo Switch 本机回环地址 `127.0.0.1:18081` 的联网检测与 HTTPS 隧道代理 sysmodule（基于 [`qwertycxz/NS-ctest-mock`](https://github.com/qwertycxz/NS-ctest-mock) 改造，Apache-2.0）。
+# SelfCheckNX
+
+运行在 Nintendo Switch 本机回环地址 `127.0.0.1:18081` 的通用联网自检与 HTTPS 隧道代理 sysmodule（基于 [`qwertycxz/NS-ctest-mock`](https://github.com/qwertycxz/NS-ctest-mock) 改造，Apache-2.0）。
 
 ## 解决的问题
 
@@ -26,7 +30,7 @@
 
 ## 安装与设置
 
-1. 将 Release 压缩包（`switch-ctest-proxy-<ver>.tar.gz`）解压到 TF 卡根目录，确认存在：
+1. 将 Release 压缩包（`SelfCheckNX-<ver>.tar.gz`）解压到 TF 卡根目录，确认存在：
    ```text
    sd:/atmosphere/contents/4E532D6374657374/exefs.nsp
    sd:/atmosphere/contents/4E532D6374657374/toolbox.json

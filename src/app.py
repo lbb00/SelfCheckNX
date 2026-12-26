@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-# Copyright 2024-2026 qwertycxz and switch-ctest-proxy contributors
+# Copyright 2024-2026 qwertycxz and SelfCheckNX contributors
 # SPDX-License-Identifier: Apache-2.0
 from argparse import ArgumentParser
 from json import dump

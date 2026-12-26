@@ -3,7 +3,7 @@
 `emummc.txt.example` is a documentation-only template showing optional
 telemetry-blocking entries.
 
-When using `switch-ctest-proxy` on `127.0.0.1:18081`, configure the Wi-Fi proxy
+When using `SelfCheckNX` on `127.0.0.1:18081`, configure the Wi-Fi proxy
 in Switch System Settings rather than redirecting `ctest.cdn.n.nintendoswitch.cn`
 through DNS MITM.
 

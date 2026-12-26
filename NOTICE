@@ -1,5 +1,5 @@
-switch-ctest-proxy
-Copyright 2024-2026 qwertycxz and switch-ctest-proxy contributors
+SelfCheckNX
+Copyright 2024-2026 qwertycxz and SelfCheckNX contributors
 
 This product is derived from NS-ctest-mock:
 https://github.com/qwertycxz/NS-ctest-mock
@@ -21,4 +21,11 @@ Key modifications from upstream NS-ctest-mock:
   explicit BSD UDP buffer sizes for reliable startup on Nintendo Switch
   firmware 19.0.2 / Atmosphere 1.11.1 / hekate 6.5.6.
 - Kept sm initialized so sfdnsres DNS resolution works during HTTPS CONNECT.
-- Removed all upstream-only branding badges and added bilingual documentation.
+- Removed all upstream-only branding badges and added Chinese documentation.
+
+Third-party assets:
+- assets/icon.svg incorporates the `shield-check` icon from Lucide
+  (https://lucide.dev, https://github.com/lucide-icons/lucide), licensed under
+  the ISC License (Copyright (c) for portions of Lucide are held by Cole Bemis
+  2013-2022 as part of Feather (MIT); all other copyright (c) for Lucide are
+  held by Lucide Contributors 2022).

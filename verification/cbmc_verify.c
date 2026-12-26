@@ -1,7 +1,7 @@
 /*
  * CBMC bounded model checking harnesses for src/proxy_logic.c.
  *
- * Copyright 2024-2026 qwertycxz and switch-ctest-proxy contributors
+ * Copyright 2024-2026 qwertycxz and SelfCheckNX contributors
  * SPDX-License-Identifier: Apache-2.0
  */
 
