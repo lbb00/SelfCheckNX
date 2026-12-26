@@ -8,6 +8,7 @@
 #include <fcntl.h>
 #include <netdb.h>
 #include <netinet/in.h>
+#include <netinet/tcp.h>
 #include <poll.h>
 #include <stdio.h>
 #include <string.h>
@@ -50,31 +51,47 @@ enum {
 	BUFFER_LENGTH = 0x20000,
 	PROXY_PORT = 18081,
 	MAX_TUNNELS = 8,
+	MAX_LOG_EVENTS = 32,
 	HTTP_LENGTH = sizeof(HTTP_RESPONSE) - 1,
 	PAGE_LENGTH = 0x1000,
 };
 
+typedef struct {
+	const char *stage;
+	int result;
+} LogEntry;
+
 static FsFileSystem sd;
 static bool have_sd = false;
 static unsigned int events = 0;
+static s64 log_offset = 0;
+static LogEntry seen_logs[MAX_LOG_EVENTS];
 static const char log_path[] = "/atmosphere/logs/switch-ctest.log";
 
 static void status(const char *stage, int result) {
-	if (!have_sd || events >= 64) {
+	if (!have_sd || events >= MAX_LOG_EVENTS || stage == NULL) {
 		return;
+	}
+	for (unsigned int i = 0U; i < events; ++i) {
+		if (seen_logs[i].result == result && strcmp(seen_logs[i].stage, stage) == 0) {
+			return;
+		}
 	}
 	FsFile file;
 	if (R_FAILED(fsFsOpenFile(&sd, log_path, FsOpenMode_Write | FsOpenMode_Append, &file))) {
 		fsFsCreateFile(&sd, log_path, 0, 0);
+		log_offset = 0;
 		if (R_FAILED(fsFsOpenFile(&sd, log_path, FsOpenMode_Write | FsOpenMode_Append, &file))) {
 			return;
 		}
 	}
 	char line[96];
-	int n = snprintf(line, sizeof(line), "%u %s %d\n", events++, stage, result);
-	s64 size = 0;
-	if (n > 0 && n < (int)sizeof(line) && R_SUCCEEDED(fsFileGetSize(&file, &size))) {
-		fsFileWrite(&file, size, line, (u64)n, FsWriteOption_Flush);
+	int n = snprintf(line, sizeof(line), "%u %s %d\n", events, stage, result);
+	if (n > 0 && n < (int)sizeof(line) && R_SUCCEEDED(fsFileWrite(&file, log_offset, line, (u64)n, FsWriteOption_Flush))) {
+		log_offset += (s64)n;
+		seen_logs[events].stage = stage;
+		seen_logs[events].result = result;
+		++events;
 	}
 	fsFileClose(&file);
 }

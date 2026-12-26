@@ -86,6 +86,7 @@ verification/
 - BSS 内存占用精简至约 220 KB（`BUFFER_LENGTH = 0x20000`、`fake_heap = 0x10000`）
 - 在 `BsdInitConfig` 中显式设置 `udp_tx_buf_size = 0x2400`、`udp_rx_buf_size = 0xA500`
 - 保留 `sm` 初始化状态，确保运行时 `sfdnsres` DNS 解析可用
+- 性能优化：日志按 `(stage, result)` 去重并在内存维护写入偏移（避免重复 SD 刷写与 `fsFileGetSize` IPC）、尽力启用 `TCP_NODELAY`、在无 `POLLIN` 事件时直接关闭隧道对
 
 ## 构建、测试与形式化验证
 

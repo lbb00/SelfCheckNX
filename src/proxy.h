@@ -27,8 +27,10 @@ static void set_timeout(int fd) {
 		.tv_sec = 3,
 		.tv_usec = 0,
 	};
+	const int nodelay = 1;
 	bsdSetSockOpt(fd, SOL_SOCKET, SO_SNDTIMEO, &timeout, sizeof(timeout));
 	bsdSetSockOpt(fd, SOL_SOCKET, SO_RCVTIMEO, &timeout, sizeof(timeout));
+	(void)bsdSetSockOpt(fd, IPPROTO_TCP, TCP_NODELAY, &nodelay, sizeof(nodelay));
 }
 
 static int open_https(const char *host) {
@@ -138,9 +140,11 @@ static void run_proxy(int server) {
 				continue;
 			}
 			int other = (i % 2) ? (i + 1) : (i - 1);
-			ssize_t n = bsdRecv(sockets[i].fd, data, sizeof(data), 0);
-			if (n > 0 && send_all(sockets[other].fd, data, (size_t)n)) {
-				continue;
+			if ((sockets[i].revents & POLLIN) != 0) {
+				ssize_t n = bsdRecv(sockets[i].fd, data, sizeof(data), 0);
+				if (n > 0 && send_all(sockets[other].fd, data, (size_t)n)) {
+					continue;
+				}
 			}
 			bsdClose(sockets[i].fd);
 			bsdClose(sockets[other].fd);
